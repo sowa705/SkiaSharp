@@ -25,6 +25,12 @@ the official IDs need their dependency graph adjusted to use this package family
 No x86, Intel macOS, Android, iOS, musl/Alpine, or HarfBuzz packages are built by
 this focused workflow.
 
+For a fast consumer-only retry, manually dispatch with `test_run_id` pointing to
+a successful pack run and `test_version` set to its exact artifact version.
+This restores that run's packages from this repository and runs all five consumer
+jobs. Native builds, repacking and publishing stay disabled in this mode, even
+if the publish input is selected.
+
 Each build gets a unique prerelease version from `scripts/VERSIONS.txt` and
 `vulkan.<GitHub run number>.<run attempt>`, e.g. `4.157.0-vulkan.12.1`.
 Native and managed packages always use the same version. The opt-in

@@ -13,6 +13,14 @@ on:
         description: 'Publish the verified Sowa705 packages to NuGet.org'
         type: boolean
         default: false
+      test_run_id:
+        description: 'Test-only: reuse NuGet artifacts from this repository run ID'
+        type: string
+        default: ''
+      test_version:
+        description: 'Test-only: exact package version in the reused artifact'
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -29,6 +37,7 @@ env:
 jobs:
   native:
     name: Native ${{ matrix.rid }}
+    if: inputs.test_run_id == ''
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 120
     strategy:
@@ -134,7 +143,13 @@ jobs:
   test-packages:
     name: Consume packages on ${{ matrix.rid }}
     needs: pack
+    if: ${{ !cancelled() && (needs.pack.result == 'success' || (github.event_name == 'workflow_dispatch' && inputs.test_run_id != '')) }}
     runs-on: ${{ matrix.runner }}
+    permissions:
+      contents: read
+      actions: read
+    env:
+      FORK_PACKAGE_VERSION: ${{ needs.pack.outputs.version || inputs.test_version }}
     strategy:
       fail-fast: false
       matrix:
@@ -154,18 +169,32 @@ jobs:
           dotnet-version: 10.0.401
       - uses: actions/download-artifact@v8
         with:
-          name: vulkan-nuget-${{ needs.pack.outputs.version }}
+          name: vulkan-nuget-${{ env.FORK_PACKAGE_VERSION }}
           path: output/nugets-vulkan-fork
+          run-id: ${{ inputs.test_run_id || github.run_id }}
+          github-token: ${{ github.token }}
       - name: Install Linux runtime dependency
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y libfontconfig1
       - name: Restore and execute clean consumer
+        if: runner.os != 'Windows'
         run: |
           dotnet restore samples/SkiaSharp.Vulkan.PackageSmoke/SkiaSharp.Vulkan.PackageSmoke.csproj \
-            -p:ForkPackageVersion='${{ needs.pack.outputs.version }}' \
+            -p:ForkPackageVersion="$FORK_PACKAGE_VERSION" \
             --source "$PWD/output/nugets-vulkan-fork" --source https://api.nuget.org/v3/index.json
           dotnet run --project samples/SkiaSharp.Vulkan.PackageSmoke/SkiaSharp.Vulkan.PackageSmoke.csproj \
-            -p:ForkPackageVersion='${{ needs.pack.outputs.version }}' --no-restore
+            -p:ForkPackageVersion="$FORK_PACKAGE_VERSION" --no-restore
+      - name: Restore and execute clean Windows consumer
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          dotnet restore samples/SkiaSharp.Vulkan.PackageSmoke/SkiaSharp.Vulkan.PackageSmoke.csproj `
+            -p:ForkPackageVersion="$env:FORK_PACKAGE_VERSION" `
+            --source "$env:GITHUB_WORKSPACE/output/nugets-vulkan-fork" --source https://api.nuget.org/v3/index.json
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          dotnet run --project samples/SkiaSharp.Vulkan.PackageSmoke/SkiaSharp.Vulkan.PackageSmoke.csproj `
+            -p:ForkPackageVersion="$env:FORK_PACKAGE_VERSION" --no-restore
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
 
   publish:
     name: Publish to NuGet.org
