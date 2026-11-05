@@ -1,0 +1,6 @@
+# Official runner labels newer than actionlint's built-in runner catalog.
+# https://github.com/actions/runner-images#available-images
+self-hosted-runner:
+  labels:
+    - xcode-27
+    - windows-11-vs2026-arm

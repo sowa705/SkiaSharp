@@ -4,7 +4,7 @@
     <PackagingGroup>SkiaSharp</PackagingGroup>
     <Title>$(PackagingGroup) - Native Assets for Linux</Title>
   </PropertyGroup>
-  <ItemGroup>
+  <ItemGroup Condition="'$(SkiaSharpForkPackages)' != 'true'">
     <!-- glibc -->
     <PackageFile Include="..\..\output\native\linux\x64\libSkiaSharp*.so" PackagePath="runtimes\linux-x64\native\%(Filename)%(Extension)" />
     <PackageFile Include="..\..\output\native\linux\x86\libSkiaSharp*.so" PackagePath="runtimes\linux-x86\native\%(Filename)%(Extension)" />
@@ -22,6 +22,10 @@
     <!-- Bionic -->
     <PackageFile Include="..\..\output\native\bionic\x64\libSkiaSharp*.so" PackagePath="runtimes\linux-bionic-x64\native\%(Filename)%(Extension)" />
     <PackageFile Include="..\..\output\native\bionic\arm64\libSkiaSharp*.so" PackagePath="runtimes\linux-bionic-arm64\native\%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(SkiaSharpForkPackages)' == 'true'">
+    <PackageFile Include="..\..\output\fork-native\linux-x64\libSkiaSharp.so" PackagePath="runtimes\linux-x64\native\libSkiaSharp.so" />
+    <PackageFile Include="..\..\output\fork-native\linux-arm64\libSkiaSharp.so" PackagePath="runtimes\linux-arm64\native\libSkiaSharp.so" />
   </ItemGroup>
   <Target Name="IncludeAdditionalTfmSpecificPackageFiles">
     <ItemGroup Condition="$(TargetFramework.StartsWith('net4'))">

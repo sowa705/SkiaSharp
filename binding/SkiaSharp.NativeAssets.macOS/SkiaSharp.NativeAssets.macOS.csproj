@@ -1,14 +1,17 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFrameworks>$(BasicTargetFrameworks)</TargetFrameworks>
-    <TargetFrameworks Condition="!$(IsLinux)">$(TargetFrameworks);$(TFMPrevious)-macos$(TPVmacOSPrevious);$(TFMCurrent)-macos$(TPVmacOSCurrent)</TargetFrameworks>
+    <TargetFrameworks Condition="!$(IsLinux) and '$(SkiaSharpForkPackages)' != 'true'">$(TargetFrameworks);$(TFMPrevious)-macos$(TPVmacOSPrevious);$(TFMCurrent)-macos$(TPVmacOSCurrent)</TargetFrameworks>
     <PackagingGroup>SkiaSharp</PackagingGroup>
     <Title>$(PackagingGroup) - Native Assets for macOS</Title>
   </PropertyGroup>
-  <ItemGroup>
+  <ItemGroup Condition="'$(SkiaSharpForkPackages)' != 'true'">
     <PackageFile Include="..\..\output\native\osx\libSkiaSharp*" PackagePath="runtimes\osx\native\%(Filename)%(Extension)" />
     <PackageSymbolFile Include="..\..\output\native\osx\libSkiaSharp\arm64.xcarchive\dSYMs\libSkiaSharp.dylib.dSYM\**" PackagePath="runtimes\osx\native\symbols\arm64\libSkiaSharp.dylib.dSYM" />
     <PackageSymbolFile Include="..\..\output\native\osx\libSkiaSharp\x86_64.xcarchive\dSYMs\libSkiaSharp.dylib.dSYM\**" PackagePath="runtimes\osx\native\symbols\x86_64\libSkiaSharp.dylib.dSYM" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(SkiaSharpForkPackages)' == 'true'">
+    <PackageFile Include="..\..\output\fork-native\osx-arm64\libSkiaSharp.dylib" PackagePath="runtimes\osx-arm64\native\libSkiaSharp.dylib" />
   </ItemGroup>
   <Target Name="IncludeAdditionalTfmSpecificPackageFiles">
     <ItemGroup Condition="$(TargetFramework.Contains('-macos'))">

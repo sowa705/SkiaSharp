@@ -131,6 +131,8 @@
   <PropertyGroup>
     <BasicTargetFrameworks>$(BasicTargetFrameworksCurrent);$(BasicTargetFrameworksPrevious);$(BasicTargetFrameworksBase);$(BasicTargetFrameworksMinimum)</BasicTargetFrameworks>
     <PlatformTargetFrameworks>$(PlatformTargetFrameworksCurrent);$(PlatformTargetFrameworksPrevious);$(PlatformTargetFrameworksMinimum)</PlatformTargetFrameworks>
+    <BasicTargetFrameworks Condition="'$(SkiaSharpForkPackages)' == 'true'">netstandard2.0;net6.0;net10.0</BasicTargetFrameworks>
+    <PlatformTargetFrameworks Condition="'$(SkiaSharpForkPackages)' == 'true'"></PlatformTargetFrameworks>
     <AllTargetFrameworks>$(BasicTargetFrameworks);$(PlatformTargetFrameworks)</AllTargetFrameworks>
   </PropertyGroup>
 

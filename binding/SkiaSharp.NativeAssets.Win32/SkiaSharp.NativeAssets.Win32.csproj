@@ -1,14 +1,19 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFrameworks>$(BasicTargetFrameworks);$(WindowsTargetFrameworks)</TargetFrameworks>
+    <TargetFrameworks Condition="'$(SkiaSharpForkPackages)' == 'true'">$(BasicTargetFrameworks)</TargetFrameworks>
     <PackagingGroup>SkiaSharp</PackagingGroup>
     <Title>$(PackagingGroup) - Native Assets for Win32</Title>
     <IsNativeAssetsProject>true</IsNativeAssetsProject>
   </PropertyGroup>
-  <ItemGroup>
+  <ItemGroup Condition="'$(SkiaSharpForkPackages)' != 'true'">
     <NativeAssetPackageFile Include="..\..\output\native\windows\x64\libSkiaSharp*" RuntimeIdentifier="win-x64" />
     <NativeAssetPackageFile Include="..\..\output\native\windows\x86\libSkiaSharp*" RuntimeIdentifier="win-x86" />
     <NativeAssetPackageFile Include="..\..\output\native\windows\arm64\libSkiaSharp*" RuntimeIdentifier="win-arm64" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(SkiaSharpForkPackages)' == 'true'">
+    <NativeAssetPackageFile Include="..\..\output\fork-native\win-x64\libSkiaSharp.dll" RuntimeIdentifier="win-x64" />
+    <NativeAssetPackageFile Include="..\..\output\fork-native\win-arm64\libSkiaSharp.dll" RuntimeIdentifier="win-arm64" />
   </ItemGroup>
   <Target Name="IncludeAdditionalTfmSpecificPackageFiles">
     <ItemGroup Condition="$(TargetFramework.StartsWith('net4'))">

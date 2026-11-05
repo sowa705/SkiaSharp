@@ -1,15 +1,23 @@
 <Project>
 
+  <!-- Independent Vulkan distribution. Assembly names and the upstream
+       build remain unchanged; project-reference package IDs follow this opt-in. -->
+  <PropertyGroup Condition="'$(SkiaSharpForkPackages)' == 'true'">
+    <PackageId>Sowa705.$(MSBuildProjectName)</PackageId>
+    <RepositoryUrl>https://github.com/sowa705/SkiaSharp</RepositoryUrl>
+    <PackageProjectUrl>https://github.com/sowa705/SkiaSharp</PackageProjectUrl>
+  </PropertyGroup>
+
   <PropertyGroup>
     
     <!-- package -->
-    <PackageProjectUrl>https://go.microsoft.com/fwlink/?linkid=868515</PackageProjectUrl>
+    <PackageProjectUrl Condition="'$(SkiaSharpForkPackages)' != 'true'">https://go.microsoft.com/fwlink/?linkid=868515</PackageProjectUrl>
     <PackageIcon>icon.png</PackageIcon>
     <PackageReleaseNotes>Please visit https://go.microsoft.com/fwlink/?linkid=868517 to view the release notes.</PackageReleaseNotes>
     <PackageReadmeFile>README.md</PackageReadmeFile>
 
     <!-- source -->
-    <RepositoryUrl>https://go.microsoft.com/fwlink/?linkid=868515</RepositoryUrl>
+    <RepositoryUrl Condition="'$(SkiaSharpForkPackages)' != 'true'">https://go.microsoft.com/fwlink/?linkid=868515</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <RepositoryBranch>$(AssemblyVersionGitBranch)</RepositoryBranch>
     <RepositoryCommit>$(AssemblyVersionGitSha)</RepositoryCommit>
