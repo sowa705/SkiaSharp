@@ -1,0 +1,4 @@
+native/*.dylib
+native/*.o
+native/*.xcarchive/
+native/derived/
