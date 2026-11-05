@@ -52,12 +52,14 @@ jobs:
         run: |
           git submodule update --init --depth 1 externals/skia
           echo "SKIA_REV=$(git -C externals/skia rev-parse HEAD)" >> "$GITHUB_ENV"
+          echo "NATIVE_BUILD_REV=$(git rev-parse HEAD:native)-$(git rev-parse HEAD:scripts/infra/native)" >> "$GITHUB_ENV"
       - uses: actions/cache@v4
         with:
           path: |
             externals/skia/third_party/externals
             externals/skia/out
-          key: skia-vulkan-${{ matrix.rid }}-${{ env.SKIA_REV }}-${{ hashFiles('native/**', 'scripts/infra/native/**') }}
+          key: skia-vulkan-${{ matrix.rid }}-${{ env.SKIA_REV }}-${{ env.NATIVE_BUILD_REV }}
+          restore-keys: skia-vulkan-${{ matrix.rid }}-${{ env.SKIA_REV }}-
       - name: Select Windows toolchain
         if: matrix.platform == 'windows'
         shell: pwsh
