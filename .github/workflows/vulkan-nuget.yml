@@ -93,6 +93,7 @@ jobs:
           docker run --rm --env DOTNET_ROLL_FORWARD=Major --env CI=false \
             --volume "$PWD:/work" skia-cross bash -euc \
             'dotnet tool restore; cd native/linux-clang-cross; dotnet cake --target=libSkiaSharp --arch="$1"' _ '${{ matrix.arch }}'
+          sudo chown -R "$(id -u):$(id -g)" output externals/skia/third_party/externals externals/skia/out
           mkdir -p output/fork-native/${{ matrix.rid }}
           cp output/native/linux/${{ matrix.arch }}/libSkiaSharp.so output/fork-native/${{ matrix.rid }}/
       - uses: actions/upload-artifact@v7
