@@ -4,7 +4,8 @@
 It does not depend on upstream Azure Pipelines, artifact feeds, signing services
 or an upstream merge. It follows
 [ChaseNet2](https://github.com/sowa705/ChaseNet2/blob/master/.github/workflows/dotnet.yml):
-`Sowa705.*` package IDs and the `NUGET_KEY` repository secret for NuGet.org.
+`Sowa705.*` package IDs. Publishing uses NuGet.org trusted publishing (OIDC)
+instead of ChaseNet2's long-lived API key.
 
 ## Artifacts and platforms
 
@@ -51,9 +52,24 @@ for ordinary builds.
 
 ## Enable publishing
 
-Add a repository Actions secret named **`NUGET_KEY`**, with permission to push
-the five `Sowa705.SkiaSharp*` IDs. The SkiaSharp fork did not have this secret
-when the workflow was added; secrets in ChaseNet2 do not automatically transfer.
+Create a NuGet.org trusted publishing policy with these exact values:
+
+| Setting | Value |
+| --- | --- |
+| Repository owner | `sowa705` |
+| Repository | `SkiaSharp` |
+| Workflow file | `vulkan-nuget.yml` (filename only) |
+| Environment | `nuget` |
+| Package pattern | `Sowa705.SkiaSharp*` |
+| Scope | Push new packages and package versions |
+
+The GitHub environment `nuget` has been created. Only the publish job receives
+`id-token: write`; `NuGet/login@v1` exchanges that identity for a temporary push
+key immediately before uploading. The NuGet username defaults to `sowa705`,
+matching the ChaseNet2 package owner; an optional `NUGET_USER` Actions variable
+can override it. No `NUGET_KEY` secret is required.
+
+See [NuGet trusted publishing](https://learn.microsoft.com/en-us/nuget/nuget-org/trusted-publishing).
 
 Once the workflow is on the default branch, run **Vulkan NuGet** from Actions
 with **publish** selected, or push a `vulkan-*` tag at the desired commit. Tags

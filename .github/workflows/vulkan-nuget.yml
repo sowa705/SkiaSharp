@@ -169,6 +169,10 @@ jobs:
     needs: [pack, test-packages]
     if: github.repository == 'sowa705/SkiaSharp' && (startsWith(github.ref, 'refs/tags/vulkan-') || (github.event_name == 'workflow_dispatch' && inputs.publish))
     runs-on: ubuntu-24.04
+    environment: nuget
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/setup-dotnet@v6
         with:
@@ -177,10 +181,15 @@ jobs:
         with:
           name: vulkan-nuget-${{ needs.pack.outputs.version }}
           path: packages
-      - env:
-          NUGET_KEY: ${{ secrets.NUGET_KEY }}
+      - name: NuGet trusted publishing login
+        id: login
+        uses: NuGet/login@v1
+        with:
+          user: ${{ vars.NUGET_USER || 'sowa705' }}
+      - name: Push packages
+        env:
+          NUGET_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
         run: |
-          test -n "$NUGET_KEY" || { echo 'Set NUGET_KEY in this repository, as in ChaseNet2.'; exit 1; }
           for package in packages/*.nupkg; do
             [[ "$package" == *.symbols.nupkg ]] && continue
             dotnet nuget push "$package" --api-key "$NUGET_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
