@@ -1,4 +1,4 @@
-name: Vulkan NuGet
+name: Vulkan NuGet (Windows, Linux, macOS)
 
 on:
   push:
