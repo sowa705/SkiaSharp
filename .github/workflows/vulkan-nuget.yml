@@ -44,7 +44,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {rid: osx-arm64, platform: macos, arch: arm64, runner: xcode-27}
+          - {rid: osx-arm64, platform: macos, arch: arm64, runner: macos-26}
           - {rid: win-x64, platform: windows, arch: x64, runner: windows-2025-vs2026}
           - {rid: win-arm64, platform: windows, arch: arm64, runner: windows-2025-vs2026}
           - {rid: linux-x64, platform: linux, arch: x64, runner: ubuntu-24.04}
@@ -154,7 +154,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {rid: osx-arm64, runner: xcode-27}
+          - {rid: osx-arm64, runner: macos-26}
           - {rid: win-x64, runner: windows-2025-vs2026}
           - {rid: win-arm64, runner: windows-11-vs2026-arm}
           - {rid: linux-x64, runner: ubuntu-24.04}
