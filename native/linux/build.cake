@@ -69,6 +69,7 @@ Task("libSkiaSharp")
             $"target_cpu='{skiaArch}' " +
             $"skia_enable_ganesh={(SUPPORT_GPU ? "true" : "false")} " +
             $"skia_use_harfbuzz=false " +
+            $"skia_use_libjxl_decode=true " +
             $"skia_use_icu=false " +
             $"skia_use_partition_alloc=false " +
             $"skia_use_system_expat=false " +

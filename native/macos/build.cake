@@ -31,6 +31,7 @@ Task("libSkiaSharp")
             $"target_cpu='{skiaArch}' " +
             $"min_macos_version='{GetDeploymentTarget(arch)}' " +
             $"skia_use_harfbuzz=false " +
+            $"skia_use_libjxl_decode=true " +
             $"skia_use_icu=false " +
             $"skia_use_metal=true " +
             $"skia_enable_graphite=true " +

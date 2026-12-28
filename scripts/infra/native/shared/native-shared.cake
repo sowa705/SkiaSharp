@@ -39,7 +39,40 @@ Task("git-sync-deps")
         throw new Exception($"The libSkiaSharp C API version did not match the expected '{expectedIncrement}', instead was '{actualIncrement}'.");
 
     RunPython(SKIA_PATH, SKIA_PATH.CombineWithFilePath("tools/git-sync-deps"));
+
+    // JPEG XL decoding (skia_use_libjxl_decode). Skia has the codec and the build files, but its DEPS leaves the
+    // two libraries commented out, at revisions too old for them. These are libjxl v0.11.2, which Skia's libjxl
+    // headers are for, and the highway revision that release names as its submodule.
+    SyncExternal("libjxl", "https://github.com/libjxl/libjxl.git", "332feb17d17311c748445f7ee75c4fb55cc38530");
+    SyncExternal("highway", "https://github.com/google/highway.git", "457c891775a7397bdb0376bb1031e6e027af1c48");
+
+    // libjxl links the brotli decoder, and Skia's source list for it predates brotli 1.2, which added a file.
+    var brotliBuild = SKIA_PATH.CombineWithFilePath("third_party/brotli/BUILD.gn").FullPath;
+    var brotliSources = System.IO.File.ReadAllText(brotliBuild);
+    if (!brotliSources.Contains("c/dec/static_init.c")) {
+        var lastDecoderSource = "\"../externals/brotli/c/dec/state.c\",";
+        if (!brotliSources.Contains(lastDecoderSource))
+            throw new Exception($"Cannot add brotli's static_init.c to {brotliBuild}.");
+        System.IO.File.WriteAllText(brotliBuild, brotliSources.Replace(lastDecoderSource,
+            lastDecoderSource + "\n    \"../externals/brotli/c/dec/static_init.c\","));
+    }
 });
+
+void SyncExternal(string name, string url, string revision)
+{
+    var directory = SKIA_PATH.Combine($"third_party/externals/{name}");
+    EnsureDirectoryExists(directory);
+    if (!DirectoryExists(directory.Combine(".git")))
+        Git("init --quiet");
+    Git($"fetch --quiet --depth 1 {url} {revision}");
+    Git($"checkout --quiet --detach {revision}");
+
+    void Git(string arguments)
+    {
+        if (StartProcess("git", new ProcessSettings { Arguments = arguments, WorkingDirectory = directory }) != 0)
+            throw new Exception($"git {arguments} failed in {directory}");
+    }
+}
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 // HELPERS
