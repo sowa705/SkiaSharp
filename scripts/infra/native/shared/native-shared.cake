@@ -55,9 +55,17 @@ Task("git-sync-deps")
 void SyncExternal(string name, string url, string revision)
 {
     var directory = SKIA_PATH.Combine($"third_party/externals/{name}");
+
+    // CI restores these directories from its cache as one user and builds in a container as another, where git
+    // refuses to work in them. So a directory already at the revision is left alone, and any other is made anew.
+    var head = directory.CombineWithFilePath(".git/HEAD");
+    if (FileExists(head) && System.IO.File.ReadAllText(head.FullPath).Trim() == revision)
+        return;
+    if (DirectoryExists(directory))
+        DeleteDirectory(directory, new DeleteDirectorySettings { Recursive = true, Force = true });
+
     EnsureDirectoryExists(directory);
-    if (!DirectoryExists(directory.Combine(".git")))
-        Git("init --quiet");
+    Git("init --quiet");
     Git($"fetch --quiet --depth 1 {url} {revision}");
     Git($"checkout --quiet --detach {revision}");
 
