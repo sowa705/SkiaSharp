@@ -46,16 +46,10 @@ Task("git-sync-deps")
     SyncExternal("libjxl", "https://github.com/libjxl/libjxl.git", "332feb17d17311c748445f7ee75c4fb55cc38530");
     SyncExternal("highway", "https://github.com/google/highway.git", "457c891775a7397bdb0376bb1031e6e027af1c48");
 
-    // libjxl links the brotli decoder, and Skia's source list for it predates brotli 1.2, which added a file.
-    var brotliBuild = SKIA_PATH.CombineWithFilePath("third_party/brotli/BUILD.gn").FullPath;
-    var brotliSources = System.IO.File.ReadAllText(brotliBuild);
-    if (!brotliSources.Contains("c/dec/static_init.c")) {
-        var lastDecoderSource = "\"../externals/brotli/c/dec/state.c\",";
-        if (!brotliSources.Contains(lastDecoderSource))
-            throw new Exception($"Cannot add brotli's static_init.c to {brotliBuild}.");
-        System.IO.File.WriteAllText(brotliBuild, brotliSources.Replace(lastDecoderSource,
-            lastDecoderSource + "\n    \"../externals/brotli/c/dec/static_init.c\","));
-    }
+    // libjxl needs a file from each of these that Skia's source lists leave out: brotli 1.2 added one to its
+    // decoder, and the scalable vector code of ARM asks highway for the vector size at run time.
+    AddSkiaSource("brotli", "c/dec/state.c", "c/dec/static_init.c");
+    AddSkiaSource("highway", "hwy/targets.cc", "hwy/per_target.cc");
 });
 
 void SyncExternal(string name, string url, string revision)
@@ -72,6 +66,19 @@ void SyncExternal(string name, string url, string revision)
         if (StartProcess("git", new ProcessSettings { Arguments = arguments, WorkingDirectory = directory }) != 0)
             throw new Exception($"git {arguments} failed in {directory}");
     }
+}
+
+void AddSkiaSource(string library, string afterSource, string addedSource)
+{
+    var buildFile = SKIA_PATH.CombineWithFilePath($"third_party/{library}/BUILD.gn").FullPath;
+    var text = System.IO.File.ReadAllText(buildFile);
+    var existing = $"\"../externals/{library}/{afterSource}\",";
+    var added = $"\"../externals/{library}/{addedSource}\",";
+    if (text.Contains(added))
+        return;
+    if (!text.Contains(existing))
+        throw new Exception($"Cannot add {addedSource} to {buildFile}.");
+    System.IO.File.WriteAllText(buildFile, text.Replace(existing, $"{existing}\n    {added}"));
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////
